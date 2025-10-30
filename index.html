@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cervecería "El Búho Sabio" - Cerveza Artesanal Premium</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Aviso de mayoría de edad -->
+    <div id="age-verification" class="age-modal">
+        <div class="age-content">
+            <div class="age-logo">
+                <span>🦉</span>
+                <h2>El Búho Sabio</h2>
+            </div>
+            <h2>Verificación de Edad</h2>
+            <p>Para acceder a nuestro sitio, debes ser mayor de edad.</p>
+            <p>¿Eres mayor de 18 años?</p>
+            <div class="age-buttons">
+                <button id="age-yes" class="btn-primary">Sí, soy mayor de edad</button>
+                <button id="age-no" class="btn-secondary">No, soy menor de edad</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header y Navegación -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <span>🦉</span>
+                <h1>El Búho Sabio</h1>
+            </div>
+            <nav class="nav">
+    <ul>
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#cervezas">Cervezas</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+        <li id="admin-nav-item" style="display: none;">
+            <a href="#admin-panel">🔧 Administración</a>
+            <span class="admin-badge">Admin</span>
+        </li>
+    </ul>
+</nav>
+            <div class="cart-icon">
+                <span id="cart-count">0</span>
+                <button id="cart-toggle">🛒</button>
+            </div>
+        </div>
+    </header>
+<!-- Panel de Administración (NUEVO) -->
+<section id="admin-panel" class="admin-panel">
+    <div class="container">
+        <div class="admin-header">
+            <h2>🦉 Panel de Administración</h2>
+            <div>
+                <button id="logout-btn" class="btn-secondary">🚪 Cerrar Sesión</button>
+                <button id="add-product-btn" class="btn-primary">➕ Nueva Cerveza</button>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="total-products">0</div>
+                <div>Productos Totales</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="active-products">0</div>
+                <div>Productos Activos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="low-stock">0</div>
+                <div>Stock Bajo (< 10)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-value">$0</div>
+                <div>Valor Total Inventario</div>
+            </div>
+        </div>
+
+        <!-- Barra de búsqueda -->
+        <div class="search-bar">
+            <input type="text" id="product-search" placeholder="🔍 Buscar productos por nombre, estilo o descripción...">
+        </div>
+
+        <!-- Formulario para añadir/editar productos -->
+        <div class="admin-form" id="product-form-container" style="display: none;">
+            <h3 id="form-title">Añadir Nueva Cerveza</h3>
+            <form id="product-form">
+                <input type="hidden" id="product-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-name">Nombre *</label>
+                        <input type="text" id="product-name" required placeholder="Ej: Cerveza Especial IPA">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-style">Estilo *</label>
+                        <input type="text" id="product-style" required placeholder="Ej: India Pale Ale">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="product-description">Descripción *</label>
+                    <textarea id="product-description" rows="3" required placeholder="Describe las características de la cerveza..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-price">Precio *</label>
+                        <input type="number" id="product-price" step="0.01" min="0" required placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-stock">Stock *</label>
+                        <input type="number" id="product-stock" min="0" required placeholder="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="product-image">URL de Imagen</label>
+                    <input type="url" id="product-image" placeholder="https://ejemplo.com/imagen.jpg">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="product-active" checked>
+                        ✅ Producto activo (visible en la tienda)
+                    </label>
+                </div>
+                <div class="admin-product-actions">
+                    <button type="submit" class="btn-primary">💾 Guardar Producto</button>
+                    <button type="button" id="cancel-edit" class="btn-secondary">❌ Cancelar</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Lista de productos existentes -->
+        <div class="products-list">
+            <h3>📦 Gestión de Productos</h3>
+            <div id="admin-products-grid" class="admin-products-grid">
+                <!-- Los productos se cargarán aquí dinámicamente -->
+            </div>
+        </div>
+    </div>
+</section>
+    <!-- Carrito de Compras -->
+    <div id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h3>Tu Carrito</h3>
+            <button id="cart-close">&times;</button>
+        </div>
+        <div class="cart-items">
+            <!-- Los productos se añadirán aquí dinámicamente -->
+        </div>
+        <div class="cart-total">
+            <p>Total: <span id="cart-total-price">$0.00</span></p>
+            <button id="checkout-btn" class="btn-primary">Proceder al Checkout</button>
+        </div>
+    </div>
+
+    <!-- Sección Hero -->
+    <section id="inicio" class="hero">
+        <div class="hero-content">
+            <h2>Artesanía en Cada Sorbo</h2>
+            <p>Descubre la auténtica experiencia cervecera con nuestras creaciones premium</p>
+            <a href="#cervezas" class="btn-primary">Ver Nuestras Cervezas</a>
+        </div>
+    </section>
+
+    <!-- Sección Nosotros -->
+    <section id="nosotros" class="about">
+        <div class="container">
+            <h2>Nuestra Filosofía</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>En "El Búho Sabio" fusionamos tradición e innovación para crear cervezas excepcionales. Cada lote es elaborado con ingredientes seleccionados y un proceso artesanal que garantiza calidad y sabor inigualables.</p>
+                    <p>Nuestro nombre rinde homenaje a la sabiduría ancestral de la cervecería, combinada con la curiosidad del búho por explorar nuevos horizontes.</p>
+                    <div class="features">
+                        <div class="feature">
+                            <span>🌾</span>
+                            <h4>Ingredientes Premium</h4>
+                            <p>Seleccionamos las mejores maltas y lúpulos</p>
+                        </div>
+                        <div class="feature">
+                            <span>⚗️</span>
+                            <h4>Proceso Artesanal</h4>
+                            <p>Elaboración tradicional con control de calidad</p>
+                        </div>
+                        <div class="feature">
+                            <span>🌟</span>
+                            <h4>Sabor Único</h4>
+                            <p>Perfiles de sabor distintivos y balanceados</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-image">
+                    <img src="img/portada.jpg" alt="Cervecería El Búho Sabio" class="brewery-image">
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Sección Cervezas -->
+    <section id="cervezas" class="beers">
+        <div class="container">
+            <h2>Nuestras Cervezas Estrella</h2>
+            <div class="beer-grid">
+                <!-- Cerveza Clara -->
+                <div class="beer-card" data-id="1" data-name="Cerveza Clara" data-price="180" data-stock="25">
+                    <div class="beer-image">
+                        <img src="img/clara.jpg" alt="Cerveza Clara - Lager Tradicional">
+                    </div>
+                    <div class="beer-info">
+                        <h3>Cerveza Clara</h3>
+                        <p class="beer-style">Lager Tradicional</p>
+                        <p class="beer-desc">Una lager dorada y refrescante, con un equilibrio perfecto entre maltas y lúpulo. Suave y fácil de beber.</p>
+                        <div class="beer-details">
+                            <span class="price">$180</span>
+                            <span class="stock">Disponible: 25</span>
+                        </div>
+                        <div class="beer-actions">
+                            <button class="btn-primary add-to-cart">Añadir al Carrito</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cerveza Oscura -->
+                <div class="beer-card" data-id="2" data-name="Cerveza Oscura" data-price="220" data-stock="18">
+                    <div class="beer-image">
+                        <img src="img/oscura.jpg" alt="Cerveza Oscura - Stout Premiado">
+                    </div>
+                    <div class="beer-info">
+                        <h3>Cerveza Oscura</h3>
+                        <p class="beer-style">Stout Premiado</p>
+                        <p class="beer-desc">Una stout robusta con notas de café, chocolate y un final cremoso. Galardonada en competencias internacionales.</p>
+                        <div class="beer-details">
+                            <span class="price">$220</span>
+                            <span class="stock">Disponible: 18</span>
+                        </div>
+                        <div class="beer-actions">
+                            <button class="btn-primary add-to-cart">Añadir al Carrito</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cerveza Ámbar -->
+                <div class="beer-card" data-id="3" data-name="Cerveza Ámbar" data-price="200" data-stock="22">
+                    <div class="beer-image">
+                        <img src="img/ambar.jpg" alt="Cerveza Ámbar - Pale Ale Artesanal">
+                    </div>
+                    <div class="beer-info">
+                        <h3>Cerveza Ámbar</h3>
+                        <p class="beer-style">Pale Ale Artesanal</p>
+                        <p class="beer-desc">Una pale ale balanceada con carácter, notas cítricas y un amargor moderado. Perfecta para cualquier ocasión.</p>
+                        <div class="beer-details">
+                            <span class="price">$200</span>
+                            <span class="stock">Disponible: 22</span>
+                        </div>
+                        <div class="beer-actions">
+                            <button class="btn-primary add-to-cart">Añadir al Carrito</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cerveza Cero -->
+                <div class="beer-card" data-id="4" data-name="Cerveza Cero" data-price="160" data-stock="30">
+                    <div class="beer-image">
+                        <img src="img/cero.jpg" alt="Cerveza Cero - Sin Alcohol">
+                    </div>
+                    <div class="beer-info">
+                        <h3>Cerveza Cero</h3>
+                        <p class="beer-style">Sin Alcohol</p>
+                        <p class="beer-desc">Para quienes no consumen alcohol pero no quieren renunciar al sabor. Refrescante y con cuerpo, 0% alcohol.</p>
+                        <div class="beer-details">
+                            <span class="price">$160</span>
+                            <span class="stock">Disponible: 30</span>
+                        </div>
+                        <div class="beer-actions">
+                            <button class="btn-primary add-to-cart">Añadir al Carrito</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Contacto -->
+    <section id="contacto" class="contact">
+        <div class="container">
+            <h2>Contacto</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3>Visítanos</h3>
+                    <p>📍 Av. Cervecera 123, Colonia Lupulada</p>
+                    <p>Ciudad, Estado 12345</p>
+                    
+                    <h3>Horarios</h3>
+                    <p>🕛 Lunes a Viernes: 12:00 - 22:00</p>
+                    <p>🕚 Sábados y Domingos: 11:00 - 00:00</p>
+                    
+                    <h3>Teléfono</h3>
+                    <p>📞 +52 55 1234 5678</p>
+                    
+                    <h3>Síguenos</h3>
+                    <div class="social-links">
+                        <a href="#" class="social-link">📷 Instagram</a>
+                        <a href="#" class="social-link">👥 Facebook</a>
+                        <a href="#" class="social-link">🐦 Twitter</a>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <form id="contact-form">
+                        <div class="form-group">
+                            <label for="name">Nombre</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Teléfono</label>
+                            <input type="tel" id="phone" name="phone">
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Mensaje</label>
+                            <textarea id="message" name="message" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Enviar Mensaje</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <span>🦉</span>
+                    <h3>El Búho Sabio</h3>
+                    <p>Cerveza Artesanal Premium</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#inicio">Inicio</a>
+                    <a href="#nosotros">Nosotros</a>
+                    <a href="#cervezas">Cervezas</a>
+                    <a href="#contacto">Contacto</a>
+                </div>
+                <div class="footer-newsletter">
+                    <h4>Newsletter</h4>
+                    <p>Suscríbete para recibir novedades</p>
+                    <div class="newsletter-form">
+                        <input type="email" placeholder="Tu email">
+                        <button class="btn-primary">Suscribir</button>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 Cervecería "El Búho Sabio". Todos los derechos reservados.</p>
+                <p class="footer-disclaimer">El consumo de alcohol es para mayores de 18 años. Bebe con moderación.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+<script src="js/carrito.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/script.js"></script>
+</body>
+</html>
